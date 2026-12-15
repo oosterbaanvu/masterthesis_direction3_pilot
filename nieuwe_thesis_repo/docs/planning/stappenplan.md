@@ -109,8 +109,8 @@ verklaren, de EBA-tabelwijzigingen, en het vinden van de geraakte regels.
 ### Week 51 (di 15 tot vr 18 december): fundament
 
 Jij:
-- [ ] Maak op GitHub een lege, private repo `masterthesis` aan. Daarna zet Claude de basisset erin en
-  controleert het of CI groen is.
+- [ ] Maak op GitHub een lege, private repo `masterthesis_rule_maintenance` aan. Daarna zet Claude de
+  basisset erin en controleert het of CI groen is.
 - [ ] Mail je begeleiders. Vraag naar de datum en vorm van de progress review (presentatie, notitie,
   demo). Vraag ook om een kort overleg rond 13 januari, zodat ze het protocol goedkeuren vóór de
   definitieve runs.
@@ -276,7 +276,7 @@ Na de meeting:
 
 | # | Beslissing | Voorstel |
 |---|---|---|
-| 1 | Naam van repo en pakket | `masterthesis` en `dqrules`, in lijn met `dqstress` uit de pilot. |
+| 1 | Naam van repo en pakket | `masterthesis_rule_maintenance` en `dqrules`, in lijn met `dqstress` uit de pilot. De naam `masterthesis` is al in gebruik voor je feasibility-pilot van oktober. |
 | 2 | Python en tooling | Python 3.12, uv en pytest, zoals in de pilot. Nieuw zijn ruff, uv_build en de stijlcontrole. |
 | 3 | Waar de thesis-LaTeX staat | In de repo (`thesis/`), zodat figuren en tabellen direct uit de scripts komen. Overleaf alleen als je begeleiders daar willen meelezen. |
 | 4 | Wie de tweede beoordelaar is | Vragen aan je begeleiders in week 51. |
