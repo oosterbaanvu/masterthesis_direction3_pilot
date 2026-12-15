@@ -15,10 +15,10 @@ questions:
 All data is public: XBRL US Data Quality Committee rules, FASB US GAAP taxonomies, EBA validation rules and
 SEC EDGAR filings. Nothing in this repository comes from Avanade or Rabobank.
 
-Status: set-up, December 2026. The pilot studies are in
+Status: setup, December 2026. The pilot studies are in
 [masterthesis_direction3_pilot](https://github.com/oosterbaanvu/masterthesis_direction3_pilot).
 
-## Set-up and checks
+## Setup and checks
 
 Requires [uv](https://docs.astral.sh/uv/).
 

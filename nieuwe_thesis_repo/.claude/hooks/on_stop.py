@@ -9,31 +9,32 @@ import sys
 from pathlib import Path
 
 PROJECT = Path(os.environ["CLAUDE_PROJECT_DIR"]).resolve()
-INSTRUCTION = "The final checks fail. Fix this before you stop, or tell the user why it cannot be fixed now."
+INSTRUCTION = (
+    "The checks fail. Fix what fails in files that you changed in this task. "
+    "For anything else, tell the user what fails and leave it as it is."
+)
 CHECKS = [
-    ["uv", "run", "--quiet", "ruff", "check", "."],
-    ["uv", "run", "--quiet", "ruff", "format", "--check", "."],
-    ["uv", "run", "--quiet", "python", "tools/check_style.py"],
-    ["uv", "run", "--quiet", "pytest", "-q", "-m", "not slow"],
+    ["uv", "run", "--locked", "--quiet", "ruff", "check", "."],
+    ["uv", "run", "--locked", "--quiet", "ruff", "format", "--check", "."],
+    ["uv", "run", "--locked", "--quiet", "python", "tools/check_style.py"],
+    ["uv", "run", "--locked", "--quiet", "pytest", "-q", "-m", "not slow"],
 ]
 
 
-def output(command: list[str]) -> tuple[int, str]:
-    result = subprocess.run(command, capture_output=True, text=True, cwd=PROJECT, check=False)
-    return result.returncode, (result.stdout + result.stderr).strip()
+def run(command, check):
+    return subprocess.run(command, capture_output=True, text=True, encoding="utf-8", cwd=PROJECT, check=check)
 
 
-def main() -> int:
+def main():
     if json.load(sys.stdin)["stop_hook_active"]:
         return 0
-    _, changes = output(["git", "status", "--porcelain"])
-    if not changes:
+    if not run(["git", "status", "--porcelain"], check=True).stdout.strip():
         return 0
     failures = []
     for command in CHECKS:
-        code, text = output(command)
-        if code != 0:
-            failures.append(f"$ {shlex.join(command)}\n{text}")
+        completed = run(command, check=False)
+        if completed.returncode != 0:
+            failures.append(f"$ {shlex.join(command)}\n{completed.stdout}{completed.stderr}".strip())
     if not failures:
         return 0
     print(INSTRUCTION, *failures, sep="\n\n", file=sys.stderr)

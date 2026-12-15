@@ -42,6 +42,10 @@ select = [
     "TID",                      # banned imports, see below
     "RUF",
 ]
+# PERF401: a loop is clearer than a comprehension for nested loops or several conditions.
+# SIM905: a word list reads better as one string that is split than as a list of quoted words.
+ignore = ["PERF401", "SIM905"]
+allowed-confusables = ["–"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10

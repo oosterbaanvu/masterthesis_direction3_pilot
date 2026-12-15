@@ -1,14 +1,16 @@
-from pathlib import Path
 from textwrap import dedent
 
-from check_style import prose_problems, python_problems
+from check_style import check_text
+
+NARRATES = "comment narrates the code: state the reason instead"
+SECTION = "section heading or banner in a comment"
 
 
-def messages(source, path="src/dqrules/example.py"):
-    return [message for _, message in python_problems(dedent(source), Path(path))]
+def messages(source, in_tests=False):
+    return [message for _, message in check_text(dedent(source), ".py", in_tests)]
 
 
-def test_one_line_docstring_and_why_comment_pass():
+def test_why_comment_and_one_line_docstring_that_adds_meaning_pass():
     source = '''
         import re
 
@@ -16,7 +18,7 @@ def test_one_line_docstring_and_why_comment_pass():
         CONCEPT_NAME = re.compile(r"\\b[A-Z][A-Za-z0-9]*\\b")
 
 
-        def flag_rules(rules: dict[str, str], outdated: set[str]) -> list[str]:
+        def flag_rules(rules, outdated):
             """Rules whose code names a concept that the new taxonomy deprecates or removes."""
             return [rule_id for rule_id, code in rules.items() if outdated & set(CONCEPT_NAME.findall(code))]
     '''
@@ -26,12 +28,20 @@ def test_one_line_docstring_and_why_comment_pass():
 def test_multi_line_function_docstring_is_flagged():
     source = '''
         def flag_rules(rules):
-            """Flag rules.
+            """Flag the rules that use outdated names.
 
             The rules are checked one by one.
             """
     '''
     assert messages(source) == ["docstring longer than one line"]
+
+
+def test_docstring_that_restates_the_name_is_flagged():
+    source = '''
+        def count_changed_rules(rules):
+            """Count the number of changed rules."""
+    '''
+    assert messages(source) == ["docstring restates the name: drop it or say what the name cannot"]
 
 
 def test_args_and_returns_sections_are_flagged():
@@ -52,29 +62,29 @@ def test_docstring_in_a_test_is_flagged():
         def test_flag_rules():
             """Checks that rules are flagged."""
     '''
-    assert messages(source, path="tests/test_radar.py") == [
-        "docstring in a test: the name of the test says what it checks"
-    ]
+    assert messages(source, in_tests=True) == ["docstring in a test: the name of the test says what it checks"]
 
 
-def test_narrating_comment_banner_and_todo_are_flagged():
-    source = """
-        # Loop over the rules
-        x = 1
-        # ==========
-        y = 2
-        # TODO: handle EBA
-    """
-    assert messages(source) == [
-        "comment narrates the code",
-        "banner comment",
-        "TODO in committed code: put it in docs/planning/stappenplan.md",
-    ]
+def test_comment_that_gives_an_instruction_is_flagged_but_a_noun_phrase_is_not():
+    assert messages("# Create a dictionary to hold the rules\nrules = {}\n") == [NARRATES]
+    assert messages("# Loop over the rules\nx = 1\n") == [NARRATES]
+    assert messages("# Set of sub-rules that the 2025 clean-up touched.\nTOUCHED = set()\n") == []
+
+
+def test_section_comments_and_banners_are_flagged():
+    assert messages("# Constants\nX = 1\n") == [SECTION]
+    assert messages("# --- Helpers ---\nX = 1\n") == [SECTION]
+    assert messages("# ==========\nX = 1\n") == [SECTION]
+
+
+def test_todo_is_flagged():
+    assert messages("# TODO: handle EBA\nX = 1\n") == ["TODO in committed code: put it in docs/planning/stappenplan.md"]
 
 
 def test_two_comment_lines_pass_and_three_are_a_block():
-    two = "# The 2025 taxonomy renamed this axis,\n# so both names are accepted.\nx = 1\n"
-    three = "# One.\n# Two.\n# Three.\nx = 1\n"
+    code = "".join(f"x{i} = {i}\n" for i in range(20))
+    two = "# The 2025 taxonomy renamed this axis,\n# so both names are accepted.\n" + code
+    three = "# One.\n# Two.\n# Three.\n" + code
     assert messages(two) == []
     assert messages(three) == ["comment block of three or more lines"]
 
@@ -83,9 +93,10 @@ def test_tool_directives_and_shebang_are_not_comments():
     assert messages("#!/usr/bin/env python\nimport os  # noqa: F401\n") == []
 
 
-def test_dense_comments_are_flagged():
-    source = "".join(f"value_{i} = {i}  # set value {i}\n" for i in range(30))
-    assert messages(source) == ["30 comments on 30 lines of code: let names carry the meaning"]
+def test_dense_comments_are_flagged_but_two_comments_in_a_small_file_are_not():
+    dense = "".join(f"value_{i} = {i}  # value {i}\n" for i in range(10))
+    assert messages(dense) == ["10 comments on 10 lines of code: let names carry the meaning"]
+    assert messages("# Whole names only.\nA = 1\n# The DQC rounds to the reported decimals.\nB = 2\n") == []
 
 
 def test_type_hint_on_a_local_variable_is_flagged():
@@ -102,7 +113,7 @@ def test_type_hints_in_a_test_are_flagged():
         def test_count(tmp_path: Path) -> None:
             assert tmp_path
     """
-    assert messages(source, path="tests/test_count.py") == ["type hints in a test"]
+    assert messages(source, in_tests=True) == ["type hints in a test"]
 
 
 def test_emoji_and_em_dash_are_flagged():
@@ -110,6 +121,17 @@ def test_emoji_and_em_dash_are_flagged():
     assert messages("x = 1  # one \u2014 two\n") == ["em dash: use a colon, a comma or a new sentence"]
 
 
+def test_syntax_error_is_reported_as_a_finding():
+    [(line, message)] = check_text("def broken(:\n", ".py")
+    assert line == 1
+    assert message.startswith("syntax error")
+
+
 def test_prose_flags_avoided_words_but_not_domain_terms():
     text = "We delve into the landscape.\nOther comprehensive income and the leverage ratio are reported.\n"
-    assert prose_problems(text) == [(1, "avoided word 'delve'"), (1, "avoided word 'landscape'")]
+    assert check_text(text, ".md") == [(1, "avoided word 'delve'"), (1, "avoided word 'landscape'")]
+
+
+def test_latex_em_dash_is_flagged_outside_comments():
+    text = "Rules --- old and new.\n% a --- comment\nRanges such as 2023--2026.\n"
+    assert check_text(text, ".tex") == [(1, "em dash: use a colon, a comma or a new sentence")]

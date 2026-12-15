@@ -1,30 +1,39 @@
 """After Claude edits a file: ruff and the style check for Python, the style check for documents.
-Exit code 2 hands the findings to Claude. Keep RUFF in step with the version in pyproject.toml."""
+Exit code 2 hands the findings to Claude. ruff runs in the version that pyproject.toml pins."""
 
 import json
 import os
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
-RUFF = ["uvx", "--quiet", "ruff@0.17.7"]
 PROJECT = Path(os.environ["CLAUDE_PROJECT_DIR"]).resolve()
 CHECKED = {".py", ".md", ".tex"}
 
 
-def run(command: list[str]) -> str:
-    result = subprocess.run(command, capture_output=True, text=True, cwd=PROJECT, check=False)
-    return (result.stdout + result.stderr).strip()
+def pinned_ruff():
+    dev = tomllib.loads((PROJECT / "pyproject.toml").read_text(encoding="utf-8"))["dependency-groups"]["dev"]
+    version = next(spec.removeprefix("ruff==") for spec in dev if spec.startswith("ruff=="))
+    return ["uvx", "--quiet", f"ruff@{version}"]
 
 
-def main() -> int:
+def run(command):
+    completed = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", cwd=PROJECT, check=False)
+    return (completed.stdout + completed.stderr).strip()
+
+
+def main():
     path = Path(json.load(sys.stdin)["tool_input"]["file_path"]).resolve()
     if PROJECT not in path.parents or path.suffix not in CHECKED:
         return 0
     findings = []
     if path.suffix == ".py":
-        findings.append(run([*RUFF, "check", "--fix", "--quiet", str(path)]))
-        run([*RUFF, "format", "--quiet", str(path)])
+        ruff = pinned_ruff()
+        run([*ruff, "format", "--quiet", str(path)])
+        # An import that Claude adds before the code that uses it must survive; CI still reports unused imports.
+        findings.append(run([*ruff, "check", "--fix", "--quiet", "--ignore", "F401", str(path)]))
+        run([*ruff, "format", "--quiet", str(path)])
     findings.append(run([sys.executable, str(PROJECT / "tools" / "check_style.py"), str(path)]))
     report = "\n".join(finding for finding in findings if finding)
     if report:

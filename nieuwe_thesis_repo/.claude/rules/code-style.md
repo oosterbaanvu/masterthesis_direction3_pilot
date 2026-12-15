@@ -12,7 +12,8 @@ checks docstrings, comments, type hints, emoji and em dashes. Passing both is th
 - No docstring by default. A good name and a clear signature come first.
 - A function or class gets a docstring only when its name cannot carry the meaning, for example a unit,
   an ordering or what is left out. The docstring is then one line.
-- Never Args, Returns, Raises or Examples sections, and never a repeat of the signature.
+- Never Args, Returns, Raises or Examples sections, never a repeat of the signature and never a sentence
+  that only restates the name ("Count the number of changed rules." on `count_changed_rules`).
 - A script starts with a docstring of at most two lines: what it does, and what it reads and writes.
 - Tests have no docstrings: the name of the test says what it checks.
 
@@ -20,9 +21,11 @@ checks docstrings, comments, type hints, emoji and em dashes. Passing both is th
 
 - No comment by default. A comment says what the code cannot say: why, a domain fact, a source or a
   workaround. One plain sentence, two lines at most.
-- Never narrate the code ("# Loop over the rules", "# Step 1: load the data", "# Return the result").
-- No banner or section comments, no commented-out code and no TODO. To-dos go in
-  docs/planning/stappenplan.md.
+- Write a comment as a statement ("Whole names only: ...", "The 2025 taxonomy renamed this axis."), never as
+  an instruction that narrates the code ("# Loop over the rules", "# Create a dictionary for the rules",
+  "# Step 1: load the data").
+- No section comments ("# Constants", "# Helpers"), no banners, no commented-out code and no TODO. To-dos go
+  in docs/planning/stappenplan.md.
 
 ## Type hints
 
