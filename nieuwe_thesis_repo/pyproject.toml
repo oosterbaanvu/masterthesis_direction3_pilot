@@ -1,0 +1,53 @@
+[project]
+name = "dqrules"
+version = "0.1.0"
+description = "Maintaining and extending financial data validation rules with language models"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "ruff==0.17.7"]
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",              # pycodestyle and pyflakes
+    "I",                        # import order
+    "N",                        # naming
+    "UP",                       # current syntax: list[str], str | None
+    "B",                        # likely bugs
+    "A",                        # shadowed builtins such as id and type
+    "C4", "SIM", "RET", "PIE", "PERF",  # simpler code
+    "PTH",                      # pathlib instead of os.path
+    "ARG",                      # unused arguments
+    "ERA",                      # commented-out code
+    "BLE", "S110", "S112",      # blind or silent except
+    "T10", "T20",               # debugger calls and print
+    "DTZ",                      # datetimes without a time zone
+    "NPY",                      # numpy, including seeded generators
+    "PT",                       # pytest style
+    "TID",                      # banned imports, see below
+    "RUF",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/**" = ["T201"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"__future__.annotations".msg = "Not needed on Python 3.12 (.claude/rules/code-style.md)."
+"typing.Any".msg = "Name the real type or leave the annotation out (.claude/rules/code-style.md)."
+"typing.cast".msg = "Not without a reason you can name (.claude/rules/code-style.md)."
+"typing.TypedDict".msg = "Use a dict or a frozen dataclass (.claude/rules/code-style.md)."
+"typing.Protocol".msg = "Not without a reason you can name (.claude/rules/code-style.md)."
+"typing.Generic".msg = "Not without a reason you can name (.claude/rules/code-style.md)."
+"typing.overload".msg = "Not without a reason you can name (.claude/rules/code-style.md)."

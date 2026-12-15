@@ -1,0 +1,7 @@
+# Downloads, model weights and large intermediates stay local; see manifests/.
+data/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
