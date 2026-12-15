@@ -58,25 +58,48 @@ verklaren, de EBA-tabelwijzigingen, en het vinden van de geraakte regels.
 Je vroeg of één md-bestand met alles wat je wilt genoeg is. Het is de basis, maar het werkt pas met vier
 lagen samen.
 
-1. **Instructies die Claude elke sessie leest.** `CLAUDE.md` bevat de projectregels, de onderzoeksregels
-   en de git-afspraken. `.claude/rules/code-style.md` en `.claude/rules/writing.md` bevatten de stijlregels,
-   met een fout en een goed voorbeeld. Ze staan in de repo en worden aan het begin van elke sessie geladen.
+1. **Instructies die Claude elke sessie leest.**
+   - `CLAUDE.md` bevat de projectregels, de onderzoeksregels en de git-afspraken.
+   - `.claude/rules/code-style.md` bevat de codestijl: geen docstring tenzij een naam het niet kan zeggen,
+     en dan één regel; commentaar alleen voor het waarom. Met een fout en een goed voorbeeld.
+   - `.claude/rules/writing.md` bevat de schrijfstijl, afgeleid van je twee proposals. Die staan als gouden
+     standaard in `docs/reference/`.
+
    Doet Claude iets wat je niet wilt, voeg dan één regel toe. Zo groeien de bestanden uit echte fouten en
    niet uit theorie. Houd `CLAUDE.md` onder de 200 regels: langer gaat ten koste van de naleving.
-2. **Tools die het afdwingen.** Na elke bewerking door Claude draait ruff via een hook. Wat ruff niet zelf
-   kan repareren, gaat direct terug naar Claude:
-   - verouderde typing-imports, `Any`, `cast`, `TypedDict` en `from __future__ import annotations`;
-   - brede of stille excepts;
-   - `print` in bibliotheekcode en uitgecommentarieerde code;
-   - datums zonder tijdzone en ongeseede random-aanroepen.
+2. **Tools die het afdwingen.** Na elke bewerking door Claude draaien ruff en `tools/check_style.py`.
+   Wat niet automatisch te repareren is, gaat direct terug naar Claude:
+   - docstrings van meer dan één regel, Args/Returns-secties en docstrings in tests;
+   - verhalend commentaar ("# Loop over the rules"), commentaarblokken, banners en TODO's;
+   - type hints op lokale variabelen en in tests, verouderde typing-imports, `Any`, `cast` en `TypedDict`;
+   - brede of stille excepts, `print` in bibliotheekcode en uitgecommentarieerde code;
+   - emoji, em dashes en typische AI-woorden in documenten ("delve", "furthermore").
 
-   Zodra er een eerste test is, komt dezelfde check in CI.
+   Op de code van je pilot slaat deze controle 54 keer aan, vooral op lange docstrings. Dat is precies het
+   patroon dat je kwijt wilt.
 3. **Jij zet de toon.** Schrijf de eerste module zelf, of herschrijf hem, tot hij precies is zoals jij code
    wilt. Zet hem daarna in `code-style.md` als referentie. Claude imiteert wat er al in de repo staat; in
    een lege repo valt het terug op zijn eigen gewoontes.
-4. **Jij reviewt elke diff.** Werk met kleine opdrachten. Draai daarna `/stijlcheck` (een eigen command in
-   de repo), `/simplify` bij grotere stukken en `/code-review` vóór een tag. Commit pas als je elke regel
-   kunt uitleggen. Dat moet bij je verdediging ook.
+4. **Elke taak eindigt met de eindcontrole.** Zie hieronder. Daarna review jij de diff en commit je pas als
+   je elke regel kunt uitleggen. Dat moet bij je verdediging ook.
+
+## De eindcontrole
+
+Elke taak waarin Claude bestanden wijzigt, eindigt met `/controle`. Dat staat als vaste werkwijze in
+`CLAUDE.md` en gaat in vier stappen:
+
+1. De checks draaien: ruff, de stijlcontrole en de tests. Wat faalt, repareert Claude.
+2. Een onafhankelijke reviewer (een subagent, `.claude/agents/reviewer.md`) leest de wijziging regel voor
+   regel. Hij krijgt alleen de taak en de lijst met gewijzigde bestanden, niet de mening van Claude. Hij
+   kijkt naar de onderzoeksregels, de correctheid, de codestijl, de tests en de schrijfstijl. Zelf wijzigt
+   hij niets.
+3. Claude verwerkt de bevindingen. Wat een beslissing vraagt, legt het aan jou voor.
+4. Claude sluit af met een korte sectie "Controle": wat er gecheckt is, wat de reviewer vond en wat er nog
+   open staat.
+
+Twee vangnetten zorgen dat dit niet vergeten wordt. Stopt Claude terwijl er niet-gecommitte wijzigingen
+zijn, dan draait een hook de checks opnieuw en stuurt hij een fout terug naar Claude. En bij elke push
+draaien dezelfde checks in GitHub Actions. Jij kunt `/controle` ook zelf aanroepen, op elk moment.
 
 Zo ziet een goede opdracht eruit: "Schrijf in `src/dqrules/dqc.py` een functie die één XULE-regelbestand
 splitst in sub-rules. Input: de tekst van het bestand. Output: een dict van sub-rule-id naar code zonder
@@ -102,13 +125,13 @@ Jij:
   (GPU-toegang, opslag) en de Avanade-laptop.
 - [ ] Check de regels over AI-gebruik (zie hierboven).
 - [ ] Neem beslissing 1 tot en met 4 uit de tabel "Beslissingen".
-- [ ] Lees `CLAUDE.md` en de twee rules-bestanden, en pas aan wat niet bij je past.
+- [ ] Lees `CLAUDE.md`, de twee rules-bestanden en `.claude/agents/reviewer.md`, en pas aan wat niet bij
+  je past.
 
 Met Claude:
-- [ ] Repo aanmaken met de basisbestanden. Klaar als `uv sync` werkt en de ruff-hook reageert.
+- [x] Repo aangemaakt met de basisbestanden, de hooks, `/controle`, de reviewer en CI (15 december).
 - [ ] Eerste module: DQC-regelversies inlezen per taxonomiejaar en splitsen in sub-rules, met tests. Jij
   schrijft of herschrijft hem tot het jouw stijl is. Daarna zet je hem als referentie in `code-style.md`.
-- [ ] CI toevoegen (ruff en pytest bij elke push) zodra de eerste test er is.
 - [ ] Archief-job als geplande GitHub Action, zodat hij ook in de kerstvakantie draait.
   - Elke dag de releasepagina's van DQC, FASB en EBA ophalen.
   - In git alleen URL, tijdstip van eerste waarneming, SHA256 en kleine teksten; grote pakketten niet.
@@ -261,6 +284,7 @@ Na de meeting:
 | 7 | Wat telt als correcte update | Primair: exacte logische match na normalisatie. Secundair: slagen op de DQC-testcases. Daarnaast een steekproef van afwijkingen met de hand. |
 | 8 | Modellen in januari | Qwen2.5-Coder-7B (vergelijkbaar met de pilot) en gpt-oss-20B als tweede ontwikkelaar. OLMo 2 daarna, voor de controle op de trainingsdata. |
 | 9 | Inferentie op Hábrók | vLLM in een Apptainer-container met een vaste versie. Lukt dat niet binnen een dag, dan llama.cpp. |
+| 10 | `docs/reference/` als de repo publiek wordt | Daar staan je proposals, met namen van begeleiders en je studentnummer. Haal ze eruit, of vervang ze door een versie zonder persoonsgegevens, voordat je de repo openbaar maakt. |
 
 ## Als het krap wordt
 
@@ -296,4 +320,5 @@ ze af zijn.
   - dit plan bijwerken;
   - checken of het archief gedraaid heeft;
   - een update van vijf regels naar je externe begeleider (en naar je interne, als jullie dat afspreken).
-- Vóór elke tag: `/code-review`, alle tests groen, en de README bijgewerkt.
+- Na elke taak: `/controle` (Claude doet dit zelf; jij kunt het ook aanroepen). Daarna lees jij de diff.
+- Vóór elke tag: ook `/code-review`, en de README bijgewerkt.

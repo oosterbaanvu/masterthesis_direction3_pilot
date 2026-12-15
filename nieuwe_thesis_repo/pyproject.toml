@@ -15,6 +15,8 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tools"]
+markers = ["slow: left out of the checks that run when Claude stops"]
 
 [tool.ruff]
 line-length = 120
@@ -28,6 +30,7 @@ select = [
     "B",                        # likely bugs
     "A",                        # shadowed builtins such as id and type
     "C4", "SIM", "RET", "PIE", "PERF",  # simpler code
+    "C90",                      # complexity per function, limit below
     "PTH",                      # pathlib instead of os.path
     "ARG",                      # unused arguments
     "ERA",                      # commented-out code
@@ -40,8 +43,13 @@ select = [
     "RUF",
 ]
 
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
 [tool.ruff.lint.per-file-ignores]
 "scripts/**" = ["T201"]
+"tools/**" = ["T201"]
+".claude/hooks/**" = ["T201"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "__future__.annotations".msg = "Not needed on Python 3.12 (.claude/rules/code-style.md)."
