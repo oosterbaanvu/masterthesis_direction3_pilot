@@ -25,7 +25,7 @@ checks docstrings, comments, type hints, emoji and em dashes. Passing both is th
   an instruction that narrates the code ("# Loop over the rules", "# Create a dictionary for the rules",
   "# Step 1: load the data").
 - No section comments ("# Constants", "# Helpers"), no banners, no commented-out code and no TODO. To-dos go
-  in docs/planning/stappenplan.md.
+  in docs/plan.md.
 
 ## Type hints
 

@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Independent reviewer of changes in this repository. Used in the final check (/controle) with the task, the changed files and, if there is one, a commit range. Reports problems; changes nothing.
+description: Independent reviewer of changes in this repository. Used in the final check (/final-check) with the task, the changed files and, if there is one, a commit range. Reports problems; changes nothing.
 tools: Read, Grep, Glob, Bash
 model: opus
 ---

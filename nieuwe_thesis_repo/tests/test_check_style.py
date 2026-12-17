@@ -94,7 +94,7 @@ def test_section_comments_and_banners_are_flagged():
 
 
 def test_todo_is_flagged():
-    assert messages("# TODO: handle EBA\nX = 1\n") == ["TODO in committed code: put it in docs/planning/stappenplan.md"]
+    assert messages("# TODO: handle EBA\nX = 1\n") == ["TODO in committed code: put it in docs/plan.md"]
 
 
 def test_two_comment_lines_pass_and_three_are_a_block():

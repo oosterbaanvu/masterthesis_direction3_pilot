@@ -6,17 +6,18 @@ validation rules up to date when a reporting standard changes (RQ1)? Do generate
 the expert rules miss, within a fixed alert budget (RQ2)? Do both hold up on real reports over time (RQ3)?
 All data is public: XBRL US DQC rules, FASB US GAAP taxonomies, EBA validation rules and SEC EDGAR filings.
 
-- Talk to me in Dutch. Everything in the repository is in English with British spelling, except
-  docs/planning/.
-- The plan and the to-do list are in docs/planning/stappenplan.md. If I start a session without a task,
-  read it and propose the next open item.
+- Talk to me in Dutch. Everything in the repository is in English with British spelling.
+- The plan, with milestones, tasks and open decisions, is docs/plan.md. If I start a session without a
+  task, read it and propose the next open item.
 - The evaluation protocol is docs/protocol.md; the research logbook is docs/logbook.md.
 - Code style: .claude/rules/code-style.md. Writing style: .claude/rules/writing.md. Terms: docs/terms.md.
 - My two proposals are the gold standard for writing and the reference for terms and study design.
   writing.md describes how they are written, with excerpts. They are not in the repository because they
   contain personal data; ask me for them when you need the full text.
-- The pilot repository (oosterbaanvu/masterthesis_direction3_pilot) is background. When a pilot script
-  solved a problem, rewrite that part here, cleanly and with tests. Do not copy files over.
+- This repository starts from zero. Nothing from the pilot repositories is used here: no code, data or
+  results. What the pilots taught us is in docs/pilot_studies.md.
+- The repository is handed in with the thesis. It may show how AI was used, but every file must read as
+  deliberate project work: no notes, summaries or files that only document a conversation.
 
 ## Layout
 
@@ -26,10 +27,10 @@ scripts/          one entry point per experiment step, numbered: rq1_01_build_ta
 tests/            pytest
 tools/            repository checks: check_style.py, used by the hooks and by CI
 prompts/          prompt templates as text files, versioned like code
-results/<exp>/    outputs written by scripts; committed when small (under 5 MB per file)
+results/<exp>/    outputs written by scripts; committed when small
 data/             downloads, model weights and large intermediates; never committed
-manifests/        one row per download: URL, retrieval date, SHA256 and version
-docs/             protocol.md, logbook.md, terms.md and planning/
+manifests/        one row per downloaded file: URL, retrieval date, version, size and SHA256
+docs/             plan.md, protocol.md, logbook.md, terms.md, pilot_studies.md, data/ (one card per source)
 thesis/           LaTeX source of the thesis
 ```
 
@@ -54,24 +55,23 @@ before you continue.
 - Also wait for my OK before you touch docs/protocol.md, data splits, evaluation code, frozen prompts or
   anything in results/.
 - Change only what the task needs: no refactoring on the side, and no files, modules or dependencies that
-  I did not ask for. Do not write documentation files (READMEs in subfolders, guides, summaries of your
-  work) unless I ask for them.
+  I did not ask for. Do not write documentation files unless I ask for them.
 - Explanations go in the chat, not in the code.
 - Never invent numbers, references, file formats or library behaviour. Check the source (the DQC
   repository, the EBA workbook, the Arelle documentation or the paper) or say that it is unverified.
 - I have to be able to explain every line at my defence. Prefer the version I can explain over the clever
   one.
-- When I say "logboek": add a dated entry to docs/logbook.md with what was done, the decisions and their
-  reasons, and the open questions. At most ten lines.
-- Tick off items in docs/planning/stappenplan.md only after I confirm that they are done.
+- When I ask for a logbook entry ("logboek"): add a dated entry to docs/logbook.md with what was done, the
+  decisions and their reasons, and the open questions. At most ten lines.
+- Tick off tasks in docs/plan.md only after I confirm that they are done.
 
 ## Final check
 
 Every task that changes files ends with the final check, before you report the task as done. Run
-/controle: it runs ruff, the style check and the tests, asks the reviewer subagent for an independent
-review, and ends your reply with a short section "Controle". Skip the reviewer when a change only touches
-docs/logbook.md or docs/planning/; the checks still run. When you stop with uncommitted changes, a hook
-runs the checks again and hands any failure back to you. Passing the checks is the minimum; the review asks
+/final-check: it runs ruff, the style check and the tests, asks the reviewer subagent for an independent
+review, and ends your reply with a short section "Check". Skip the reviewer when a change only touches
+docs/logbook.md or docs/plan.md; the checks still run. When you stop with uncommitted changes, a hook runs
+the checks again and hands any failure back to you. Passing the checks is the minimum; the review asks
 whether the work is right.
 
 ## Research rules
@@ -113,11 +113,15 @@ These rules protect the validity of the results. Do not bend them, not even temp
 ## Data
 
 - Public sources only. Nothing from Avanade or Rabobank goes into this repository, a prompt or a log.
-- data/ is never committed. Record every download in manifests/.
+- The repository holds code, manifests, data cards and derived data that this project produces or may
+  redistribute, such as the benchmark. No file over 50 MB, and the repository stays under 1 GB.
+- Raw data and model weights are never committed. Scripts download them from the official sources and
+  record every file in manifests/. In a session, download only what the task needs and check it against
+  the manifest. The full raw data lives on Hábrók.
 - SEC: send the User-Agent from the environment variable SEC_USER_AGENT, at most two requests per second.
 - No secrets and no personal data in the repository; tokens come from environment variables.
 - DQC rule text keeps its copyright notice when we redistribute it. Check the terms of a source before
-  publishing data derived from it.
+  publishing data derived from it, and record them in its data card.
 
 ## Git
 

@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CODE_FOLDERS = ["src", "scripts", "tests", "tools", ".claude/hooks"]
 PROSE_PATTERNS = ["*.md", ".claude/**/*.md", "docs/**/*.md", "thesis/**/*.tex"]
-SKIPPED = (".claude/rules/", "docs/planning/")
+SKIPPED = (".claude/rules/",)
 
 DEFINITIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 NOT_CODE = {tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT, tokenize.ENDMARKER}
@@ -105,7 +105,7 @@ def comment_message(comment):
     if BANNER.search(text) or SECTION_TITLE.fullmatch(text.rstrip(":")):
         return "section heading or banner in a comment"
     if TODO.match(text):
-        return "TODO in committed code: put it in docs/planning/stappenplan.md"
+        return "TODO in committed code: put it in docs/plan.md"
     if NARRATION.match(text):
         return "comment narrates the code: state the reason instead"
     return None
