@@ -10,8 +10,8 @@ from pathlib import Path
 
 PROJECT = Path(os.environ["CLAUDE_PROJECT_DIR"]).resolve()
 INSTRUCTION = (
-    "The checks fail. Fix what fails in files that you changed in this task. "
-    "For anything else, tell the user what fails and leave it as it is."
+    "The checks fail. If you stopped to wait for the user, change nothing and list what fails in one line. "
+    "Otherwise fix what fails in files that you changed in this task, and report anything else unchanged."
 )
 CHECKS = [
     ["uv", "run", "--locked", "--quiet", "ruff", "check", "."],
@@ -22,11 +22,13 @@ CHECKS = [
 
 
 def run(command, check):
-    return subprocess.run(command, capture_output=True, text=True, encoding="utf-8", cwd=PROJECT, check=check)
+    return subprocess.run(
+        command, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=PROJECT, check=check
+    )
 
 
 def main():
-    if json.load(sys.stdin)["stop_hook_active"]:
+    if json.load(sys.stdin.buffer)["stop_hook_active"]:
         return 0
     if not run(["git", "status", "--porcelain"], check=True).stdout.strip():
         return 0

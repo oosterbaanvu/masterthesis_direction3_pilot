@@ -28,11 +28,8 @@ VERBS = (
     "calculate count check validate verify ensure filter sort group merge combine add append update set save write "
     "store print call run apply handle process prepare generate use split remove drop keep skip"
 ).split()
-FOLLOWERS = "the a an all each every if whether over through by out up it them this these those that new empty".split()
-NARRATION = re.compile(
-    rf"(step \d|note\b|initiali[sz]e|({'|'.join(VERBS)}) ({'|'.join(FOLLOWERS)})\b)",
-    re.IGNORECASE,
-)
+# "Set of sub-rules" and "Run 3 failed" describe things; "Load data" and "Step 1: parse" narrate.
+NARRATION = re.compile(rf"(step \d+:|note\b|initiali[sz]e|({'|'.join(VERBS)}) (?!of\b|\d))", re.IGNORECASE)
 SECTION_TITLE = re.compile(
     r"(constants?|globals?|imports?|config(uration)?|setup|helpers?( functions)?|utilit(y|ies)( functions)?"
     r"|main( (function|execution|program|entry point))?|classes|functions|types)",
@@ -49,8 +46,10 @@ AVOIDED = re.compile(
     r"|showcas\w*|paramount|utili[sz]\w*|holistic\w*|it is important to note|plays? an? (key|crucial|pivotal) role)\b",
     re.IGNORECASE,
 )
+LATEX_COMMENT = re.compile(r"(?<!\\)%.*")
+LATEX_MARKUP = re.compile(r"\\(begin|end)\{[^}]*\}|\[[^\]]*\]")
 MAX_COMMENT_SHARE = 0.15
-MIN_COMMENTS = 3
+MIN_COMMENTS = 5
 
 
 def docstring_problems(tree, in_tests):
@@ -77,9 +76,8 @@ def docstring_problems(tree, in_tests):
 
 def restates_name(name, doc):
     named = {word.lower().removesuffix("s") for word in re.findall(r"[A-Z]?[a-z0-9]+", name)}
-    words = re.findall(r"[a-z0-9]+", doc.lower())
-    new = {word.removesuffix("s") for word in words if word not in FILLER} - named
-    return len(new) <= 2
+    words = {word.removesuffix("s") for word in re.findall(r"[a-z0-9]+", doc.lower()) if word not in FILLER}
+    return len(words - named) <= 2 and len(words & named) >= min(2, len(named))
 
 
 def comment_problems(source):
@@ -143,8 +141,8 @@ def annotation_problems(tree, in_tests):
 
 def has_hints(function):
     arguments = function.args
-    every = [*arguments.posonlyargs, *arguments.args, *arguments.kwonlyargs, arguments.vararg, arguments.kwarg]
-    return function.returns is not None or any(argument and argument.annotation for argument in every)
+    parameters = [*arguments.posonlyargs, *arguments.args, *arguments.kwonlyargs, arguments.vararg, arguments.kwarg]
+    return function.returns is not None or any(parameter and parameter.annotation for parameter in parameters)
 
 
 def character_problems(text):
@@ -160,8 +158,9 @@ def character_problems(text):
 def prose_problems(text, latex):
     problems = character_problems(text)
     for number, line in enumerate(text.splitlines(), start=1):
-        problems += [(number, f"avoided word {match.group(0)!r}") for match in AVOIDED.finditer(line)]
-        if latex and "---" in line.split("%")[0]:
+        prose = LATEX_MARKUP.sub("", LATEX_COMMENT.sub("", line)) if latex else line
+        problems += [(number, f"avoided word {match.group(0)!r}") for match in AVOIDED.finditer(prose)]
+        if latex and "---" in prose:
             problems.append((number, "em dash: use a colon, a comma or a new sentence"))
     return sorted(problems)
 
@@ -188,16 +187,16 @@ def repository_files():
 
 
 def selected_files(arguments):
-    everything = repository_files()
+    known = repository_files()
     if not arguments:
-        return everything
+        return known
     selected = []
     for argument in arguments:
         path = Path(argument).resolve()
         if not path.is_relative_to(ROOT):
             sys.exit(f"{argument} is outside the repository")
-        selected += [file for file in everything if file.is_relative_to(path)] if path.is_dir() else [path]
-    return [path for path in selected if path in everything]
+        selected += [file for file in known if file.is_relative_to(path)] if path.is_dir() else [path]
+    return [path for path in selected if path in known]
 
 
 def main():

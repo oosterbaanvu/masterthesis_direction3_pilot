@@ -19,20 +19,22 @@ def pinned_ruff():
 
 
 def run(command):
-    completed = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", cwd=PROJECT, check=False)
+    completed = subprocess.run(
+        command, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=PROJECT, check=False
+    )
     return (completed.stdout + completed.stderr).strip()
 
 
 def main():
-    path = Path(json.load(sys.stdin)["tool_input"]["file_path"]).resolve()
+    path = Path(json.load(sys.stdin.buffer)["tool_input"]["file_path"]).resolve()
     if PROJECT not in path.parents or path.suffix not in CHECKED:
         return 0
     findings = []
     if path.suffix == ".py":
         ruff = pinned_ruff()
         run([*ruff, "format", "--quiet", str(path)])
-        # An import that Claude adds before the code that uses it must survive; CI still reports unused imports.
-        findings.append(run([*ruff, "check", "--fix", "--quiet", "--ignore", "F401", str(path)]))
+        # An import added before the code that uses it must survive, with its noqa; CI reports unused imports.
+        findings.append(run([*ruff, "check", "--fix", "--quiet", "--ignore", "F401,RUF100", str(path)]))
         run([*ruff, "format", "--quiet", str(path)])
     findings.append(run([sys.executable, str(PROJECT / "tools" / "check_style.py"), str(path)]))
     report = "\n".join(finding for finding in findings if finding)

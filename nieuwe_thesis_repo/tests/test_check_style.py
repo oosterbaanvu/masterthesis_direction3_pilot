@@ -68,7 +68,23 @@ def test_docstring_in_a_test_is_flagged():
 def test_comment_that_gives_an_instruction_is_flagged_but_a_noun_phrase_is_not():
     assert messages("# Create a dictionary to hold the rules\nrules = {}\n") == [NARRATES]
     assert messages("# Loop over the rules\nx = 1\n") == [NARRATES]
+    assert messages("# Load data\nrules = {}\n") == [NARRATES]
+    assert messages("# Step 1: parse the filing\nx = 1\n") == [NARRATES]
     assert messages("# Set of sub-rules that the 2025 clean-up touched.\nTOUCHED = set()\n") == []
+    assert messages("# Step 2 of RQ1 updates each flagged rule.\nSTEP = 2\n") == []
+    assert messages("# Run 3 failed on a timeout.\nRUN = 3\n") == []
+
+
+def test_short_docstring_that_adds_a_unit_or_an_order_passes():
+    source = '''
+        def total_assets(filing):
+            """In USD millions."""
+
+
+        def rules_by_date(rules):
+            """Oldest first."""
+    '''
+    assert messages(source) == []
 
 
 def test_section_comments_and_banners_are_flagged():
@@ -135,3 +151,8 @@ def test_prose_flags_avoided_words_but_not_domain_terms():
 def test_latex_em_dash_is_flagged_outside_comments():
     text = "Rules --- old and new.\n% a --- comment\nRanges such as 2023--2026.\n"
     assert check_text(text, ".tex") == [(1, "em dash: use a colon, a comma or a new sentence")]
+
+
+def test_latex_environments_and_options_are_not_prose_but_an_escaped_percent_is():
+    text = "\\begin{landscape}\n\\usepackage[landscape]{geometry}\nUp 5\\% --- in 2026.\n"
+    assert check_text(text, ".tex") == [(3, "em dash: use a colon, a comma or a new sentence")]

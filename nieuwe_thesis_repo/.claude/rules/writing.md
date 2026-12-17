@@ -8,8 +8,8 @@ mine: suggest wording when I ask, and do not rewrite whole sections unasked.
 ## Tone and sentences
 
 - Plain English for a reader who knows AI but not XBRL or banking supervision. Describe a thing in plain
-  words first and then name it: "a corrected version of a report, called an amended report". Use the terms
-  of the terms table in the thesis proposal, each the same way everywhere.
+  words first and then name it: "a corrected version of a report, called an amended report". Use the terms in
+  docs/terms.md (Table 1 of the thesis proposal), each with that meaning and the same way everywhere.
 - Short, declarative sentences with one idea each. In the proposals most sentences have 25 words or fewer;
   split a sentence of more than 35 words.
 - A paragraph may open with a short bold run-in heading that names its topic: **Why validation matters.**,

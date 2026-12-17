@@ -72,8 +72,8 @@ checks docstrings, comments, type hints, emoji and em dashes. Passing both is th
 
 ## Names
 
-- Use the vocabulary of the thesis: rule, sub-rule (a DQC assertion), taxonomy year, release, change
-  notice, fact, filing, alert, planted error, answer key, baseline.
+- Use the vocabulary of the thesis (docs/terms.md): rule, sub-rule (a DQC assertion), taxonomy year,
+  release, change notice, fact, filing, alert, planted error, answer key, baseline.
 - Short and exact: `flagged`, `old_rule`, `notice`. Not `data`, `result`, `info`, `tmp` or `df2`, and no
   type in a name (`rules_list`, `rule_dict`).
 

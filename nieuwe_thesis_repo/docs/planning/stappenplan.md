@@ -45,7 +45,9 @@ prospectieve run vanaf februari.
 
 Benoem deze zelf in de notitie en de meeting:
 
-- Het protocol (WP1) stond op december; het wordt begin januari af.
+- Maand 1 van je plan (november) bevatte het protocol met de drempels, de rule-change benchmark, het
+  bijwerken van de SEC-data en de rule register. Het protocol wordt begin januari af, de benchmark in week
+  1, de SEC-data volgt met D4, en de rule register begint als de tabel met regelversies van de benchmark.
 - Monitoring en archief hadden de mijlpaal van 15 december; ze starten nu, in week 51.
 - D4 zou in maand 2 en 3 starten. In dit plan start D4 alleen als er tijd over is, anders in februari.
 - De tweede modelfamilie en de volledige EBA-modelruns kunnen naar februari schuiven. Dat is uitstel,
@@ -101,8 +103,10 @@ verklaren, de EBA-tabelwijzigingen, en het vinden van de geraakte regels.
 
   Twee vangnetten zorgen dat dit niet vergeten wordt. Stopt Claude met niet-gecommitte wijzigingen, dan
   draait een hook de checks opnieuw; Claude repareert alleen wat het zelf veranderde en meldt de rest. En
-  bij elke push draaien dezelfde checks in GitHub Actions. Jij kunt `/controle` ook zelf aanroepen.
-- **Jij reviewt de diff** en commit pas als je elke regel kunt uitleggen. Dat moet bij je verdediging ook.
+  bij elke push draaien dezelfde checks in GitHub Actions. Wacht Claude op jouw OK, dan wijzigt het niets
+  en meldt het alleen wat faalt. Jij kunt `/controle` ook zelf aanroepen.
+- **Jij leest de diff.** Claude commit alleen op zijn werkbranch; jij merget pas naar `main` als je elke
+  regel kunt uitleggen. Dat moet bij je verdediging ook.
 
 ## Weekplanning
 
@@ -147,8 +151,8 @@ Met Claude:
 - [ ] Datumtabel: de publicatiedatum van elke DQC-versie en EBA-release, en de releasedatum van elk model
   dat je overweegt. Elke datum met bron.
 - [ ] Begin aan de DQC-takenbouwer. Die vergelijkt sub-rules per jaarpaar en deelt ze in:
-  - ongewijzigd, alleen het bericht, alleen administratieve regels (zoals `$rule_id`, `rule-focus` en
-    `effectiveDate`), logica, toegevoegd of verwijderd;
+  - ongewijzigd, alleen het bericht, alleen administratieve wijzigingen (zoals `$rule_id`, `rule-focus`
+    en `effectiveDate`), logica, toegevoegd of verwijderd;
   - nu ook met toekenning van constant-bestanden aan regels.
 - [ ] Als het lukt: de SEC Financial Statement Data Sets bijwerken tot het laatste kwartaal. Die zijn
   nodig voor D4.
@@ -179,6 +183,8 @@ Jij:
 Met Claude:
 - [ ] Benchmark v1 DQC afmaken. Per taak: de oude regel, de change notice, de expertversie, de datums,
   het type en de oorzaak (wel of niet verklaard door de taxonomiebestanden).
+- [ ] Rule register v0: één tabel met elke regelversie (id, bron, versie, publicatiedatum en status), als
+  basis voor het platform.
 - [ ] Benchmark v1 EBA:
   - formuleparen per release;
   - notatie genormaliseerd (drie naar vier cijfers);
@@ -280,7 +286,7 @@ Na de meeting:
 | 2 | Python en tooling | Python 3.12, uv en pytest, zoals in de pilot. Nieuw zijn ruff, uv_build en de stijlcontrole. |
 | 3 | Waar de thesis-LaTeX staat | In de repo (`thesis/`), zodat figuren en tabellen direct uit de scripts komen. Overleaf alleen als je begeleiders daar willen meelezen. |
 | 4 | Wie de tweede beoordelaar is | Vragen aan je begeleiders in week 51. |
-| 5 | Development- en testset voor RQ1 | Development: DQC 2023→2024 en het oudste EBA-releasepaar. Test: de rest. De nieuwste wijzigingen zitten het minst waarschijnlijk in de trainingsdata. |
+| 5 | Development- en testset voor RQ1 | Development: DQC 2023→2024 en het oudste EBA-releasepaar. Test: de rest. De nieuwste wijzigingen zitten het minst waarschijnlijk in de trainingsdata. Let op: DQC 2023→2024 bevat maar 1 van de 28 verklaarde wijzigingen en 1 van de 16 updategevallen uit pilot B. Is dat te weinig om prompts op te ontwikkelen, neem dan een kleine vaste steekproef uit elk jaarpaar als development. |
 | 6 | Welke wijzigingen meetellen voor stap 2 | De hoofdtaak zijn wijzigingen die uit de standaard volgen. Correcties van de experts zelf (zonder change notice) rapporteer je apart, want dat is een andere taak. |
 | 7 | Wat telt als correcte update | Primair: exacte logische match na normalisatie. Secundair: slagen op de DQC-testcases. Daarnaast een steekproef van afwijkingen met de hand. |
 | 8 | Modellen in januari | Qwen2.5-Coder-7B (vergelijkbaar met de pilot) en gpt-oss-20B als tweede ontwikkelaar. OLMo 2 daarna, voor de controle op de trainingsdata. |

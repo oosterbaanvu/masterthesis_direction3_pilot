@@ -11,7 +11,7 @@ All data is public: XBRL US DQC rules, FASB US GAAP taxonomies, EBA validation r
 - The plan and the to-do list are in docs/planning/stappenplan.md. If I start a session without a task,
   read it and propose the next open item.
 - The evaluation protocol is docs/protocol.md; the research logbook is docs/logbook.md.
-- Code style: .claude/rules/code-style.md. Writing style: .claude/rules/writing.md.
+- Code style: .claude/rules/code-style.md. Writing style: .claude/rules/writing.md. Terms: docs/terms.md.
 - My two proposals are the gold standard for writing and the reference for terms and study design.
   writing.md describes how they are written, with excerpts. They are not in the repository because they
   contain personal data; ask me for them when you need the full text.
@@ -29,7 +29,7 @@ prompts/          prompt templates as text files, versioned like code
 results/<exp>/    outputs written by scripts; committed when small (under 5 MB per file)
 data/             downloads, model weights and large intermediates; never committed
 manifests/        one row per download: URL, retrieval date, SHA256 and version
-docs/             protocol.md, logbook.md and planning/
+docs/             protocol.md, logbook.md, terms.md and planning/
 thesis/           LaTeX source of the thesis
 ```
 
@@ -78,11 +78,11 @@ whether the work is right.
 
 These rules protect the validity of the results. Do not bend them, not even temporarily or for a quick test.
 
-1. The answer keys of the final tests never reach a method under test: the experts' updated rule (RQ1),
-   the planted errors in the final test reports and the held-out error type (RQ2), and the hand labels of
-   D4 (RQ3). Evaluation code reads them; prompts, method inputs and development material never contain
-   them. In the gap-guided setting of RQ2 a model may see planted errors from development reports, and
-   nothing else.
+1. The answer keys of the final tests never reach a method under test. They are the experts' updated rule
+   and its DQC test cases (RQ1), the planted errors in the final test reports and the held-out error type
+   (RQ2), and the hand labels of D4 (RQ3). Only evaluation code reads them. In RQ2 the gap-guided model may
+   see planted errors that the existing rules missed on development reports, and the selection methods use
+   the development reports with their planted errors.
 2. Protocol before results. Splits, metrics, thresholds, alert budgets and the number of runs are fixed in
    docs/protocol.md before the final runs. A change made after a result was seen goes into the change log
    of the protocol, with the date and the reason. Nothing is tuned on test data.
@@ -100,12 +100,13 @@ These rules protect the validity of the results. Do not bend them, not even temp
    finish reason and a timestamp. Each setup runs five times unless the protocol says otherwise.
 7. Results files are written by scripts and never edited by hand. Every number in a document, a slide or
    the thesis can be traced to a script and a results file. Tables and figures are generated.
-8. Negative results stay in. A method that cannot handle an input is reported as not applicable, not as
-   zero, and no case is dropped without a logged reason.
+8. Negative results stay in. A method that by design cannot handle a task, such as find-and-replace when
+   no successor is named, is reported as not applicable. A missing, invalid or truncated model answer
+   counts as wrong. No case is dropped without a logged reason.
 9. Hand labels are mine. You may pre-fill a review sheet, but pre-filled values go in their own column,
    marked as model output, and never count as human labels.
-10. Model-generated code runs only in the sandbox: no network, no file access outside a temporary folder,
-    and limits on time and memory.
+10. Model-generated code runs only in the sandbox: no network, read-only access to its inputs, writes only
+    to a temporary folder, and limits on time and memory.
 11. Pin everything: package versions in pyproject.toml and uv.lock, model revisions with their SHA256, and
     every download in manifests/.
 
@@ -120,7 +121,8 @@ These rules protect the validity of the results. Do not bend them, not even temp
 
 ## Git
 
-- Commit after the final check, never before. Small commits, one logical change each.
+- Commit to your working branch only after the final check. Never commit to main: I merge after reading
+  the diff. Small commits, one logical change each.
 - Commit message: `<area>: <what changed>`, in sentence case, without a full stop, a prefix such as feat:
   or an emoji. For example `RQ1: add find-and-replace baseline` or
   `Sources: read DQC rule versions per taxonomy year`.

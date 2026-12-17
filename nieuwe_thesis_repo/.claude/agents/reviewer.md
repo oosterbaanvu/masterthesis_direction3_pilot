@@ -26,7 +26,7 @@ files in full. Check the change line by line:
    of every line whether the code would be just as clear without it, and whether it could be plainer.
 5. Tests: is the behaviour that a result depends on tested, and would the test fail if that behaviour
    broke?
-6. Writing (writing.md) in documents, docstrings and commit messages.
+6. Writing (writing.md and docs/terms.md) in documents, docstrings and commit messages.
 
 You may run read-only commands and the checks (`uv run ruff check .`, `uv run python tools/check_style.py`,
 `uv run pytest -q`). Do not edit, create or delete files, and do not commit.
